@@ -46,7 +46,8 @@ import omni.isaac.core.utils.prims as prim_utils
 from pegasus.simulator.params import ROBOTS
 from pegasus.simulator.logic.state import State
 from pegasus.simulator.params import ROBOTS, SIMULATION_ENVIRONMENTS
-from pegasus.simulator.logic.backends.mavlink_backend import MavlinkBackend, MavlinkBackendConfig
+# from pegasus.simulator.logic.backends.mavlink_backend import MavlinkBackend, MavlinkBackendConfig
+from pegasus.simulator.logic.backends.px4_mavlink_backend import PX4MavlinkBackend, PX4MavlinkBackendConfig
 from pegasus.simulator.logic.vehicles.multirotor import Multirotor, MultirotorConfig
 from pegasus.simulator.logic.interface.pegasus_interface import PegasusInterface
 
@@ -92,15 +93,15 @@ class PegasusApp:
         """
         config_multirotor = MultirotorConfig()
         
-        mavlink_config = MavlinkBackendConfig({
+        mavlink_config = PX4MavlinkBackendConfig({
             "vehicle_id": vehicle_id,
             #"connection_ip": "192.168.63.138",
             #"connection_baseport": 50051,
             "px4_autolaunch": True,
-            "px4_dir": "/home/liugc/source_code/PX4-Autopilot",
+            "px4_dir": "/home/cym/PX4-Autopilot",
             "px4_vehicle_model": 'iris'
         })
-        config_multirotor.backends = [MavlinkBackend(mavlink_config)]
+        config_multirotor.backends = [PX4MavlinkBackend(mavlink_config)]
 
         Multirotor(
             "/World/quadrotor",

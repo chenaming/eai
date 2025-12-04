@@ -3,6 +3,7 @@ from mavsdk import System
 from mavsdk.action import OrbitYawBehavior
 
 
+
 class IsaacSimWrapper:
 
     def __init__(self, server_port=50040):
@@ -10,7 +11,7 @@ class IsaacSimWrapper:
             # mavlink
 
     async def connect(self, port=14550):
-        await self.drone.connect(system_address="udp://:" + str(port))
+        await self.drone.connect(system_address="udpin://0.0.0.0:" + str(port))
         # await self.drone.connect(system_address="tcp://:" + str(4562))
         print("waiting for drone connect...")
 
@@ -28,6 +29,10 @@ class IsaacSimWrapper:
             self.absolute_latitude = teerrain_info.latitude_deg 
             self.absolute_longitude = teerrain_info.longitude_deg
             break
+
+
+
+
 
     def arm(self):
         asyncio.get_event_loop().run_until_complete(self.drone.action.arm())
@@ -80,3 +85,6 @@ class IsaacSimWrapper:
     
     def hold(self):
         asyncio.get_event_loop().run_until_complete(self.drone.action.hold())
+
+
+    

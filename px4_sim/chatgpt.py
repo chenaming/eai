@@ -1,4 +1,5 @@
 import openai
+
 import re
 import argparse
 from src.isaacsim_wrapper import *
@@ -8,6 +9,9 @@ import os
 import json
 import time
 import _thread
+import asyncio
+
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--prompt", type=str, default="px4_sim/prompts/eaisim_basic.txt")
@@ -19,7 +23,8 @@ with open("px4_sim/config/config.json", "r") as f:
 
 print("Initializing ChatGPT...")
 openai.api_key = config["OPENAI_API_KEY"]
-openai.api_base = "https://oneapi.xty.app/v1"
+openai.api_base = "https://hk.xty.app/v1"
+
 
 with open(args.sysprompt, "r") as f:
     sysprompt = f.read()
@@ -61,6 +66,8 @@ def ask(prompt):
         messages=chat_history,
         temperature=0
     )
+
+
     chat_history.append(
         {
             "role": "assistant",

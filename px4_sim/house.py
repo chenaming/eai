@@ -8,7 +8,7 @@ parser = argparse.ArgumentParser("Welcome to ISAAC SIM: Omniverse Robotics Envir
 parser.add_argument("--headless", action="store_true", default=False, help="Force display off at all times.")
 parser.add_argument("--robot", type=str, default="franka_panda", help="Name of the robot.")
 parser.add_argument(
-    "--usd_path", type=str, help="Path to usd file, should be relative to your default assets folder", default="/home/liugc/python_workspace/pcl_sim/px4_sim/env/house.usd",required=False
+    "--usd_path", type=str, help="Path to usd file, should be relative to your default assets folder", default="/home/cym/eai_sim/px4_sim/env/house.usd",required=False
 )
 args_cli = parser.parse_args()
 
@@ -46,7 +46,8 @@ import omni.isaac.core.utils.prims as prim_utils
 from pegasus.simulator.params import ROBOTS
 from pegasus.simulator.logic.state import State
 from pegasus.simulator.params import ROBOTS, SIMULATION_ENVIRONMENTS
-from pegasus.simulator.logic.backends.mavlink_backend import MavlinkBackend, MavlinkBackendConfig
+# from pegasus.simulator.logic.backends.mavlink_backend import MavlinkBackend, MavlinkBackendConfig
+from pegasus.simulator.logic.backends.px4_mavlink_backend import PX4MavlinkBackend, PX4MavlinkBackendConfig
 from pegasus.simulator.logic.vehicles.multirotor import Multirotor, MultirotorConfig
 from pegasus.simulator.logic.interface.pegasus_interface import PegasusInterface
 
@@ -71,14 +72,15 @@ class PegasusApp:
         Method that initializes the PegasusApp and is used to setup the simulation environment.
         """
 
+        
         self.timeline = omni.timeline.get_timeline_interface()
-
+        
         self.pg = PegasusInterface()
-
+        
         self.pg._world = World(**self.pg._world_settings, backend="torch")
         self.world = self.pg.world
 
-        for i in range(2):
+        for i in range(3):
             self.vehicle_factory(i, gap_x_axis=1.2)
         self.pg._world.reset()
         self.world.reset()
@@ -92,15 +94,16 @@ class PegasusApp:
         """
         config_multirotor = MultirotorConfig()
         
-        mavlink_config = MavlinkBackendConfig({
+        mavlink_config = PX4MavlinkBackendConfig({
             "vehicle_id": vehicle_id,
             #"connection_ip": "192.168.63.138",
             #"connection_baseport": 50051,
             "px4_autolaunch": True,
-            "px4_dir": "/home/liugc/source_code/PX4-Autopilot",
-            "px4_vehicle_model": 'iris'
+            "px4_dir": "/home/cym/PX4-Autopilot",
+            "px4_vehicle_model": self.pg.px4_default_airframe
         })
-        config_multirotor.backends = [MavlinkBackend(mavlink_config)]
+        
+        config_multirotor.backends = [PX4MavlinkBackend(mavlink_config)]
 
         Multirotor(
             "/World/quadrotor",
